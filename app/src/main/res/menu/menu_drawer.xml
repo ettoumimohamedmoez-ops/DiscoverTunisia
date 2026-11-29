@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_accueil"
+            android:icon="@android:drawable/ic_menu_view"
+            android:title="Accueil" />
+
+        <item
+            android:id="@+id/nav_sites"
+            android:icon="@android:drawable/ic_menu_mapmode"
+            android:title="Sites touristiques" />
+
+        <item
+            android:id="@+id/nav_itineraires"
+            android:icon="@android:drawable/ic_menu_directions"
+            android:title="Mes itinéraires" />
+
+        <item
+            android:id="@+id/nav_favoris"
+            android:icon="@android:drawable/btn_star_big_on"
+            android:title="Mes favoris" />
+    </group>
+</menu>
