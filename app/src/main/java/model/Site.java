@@ -1,5 +1,4 @@
-
-package com.example.discove_tunisia.model;
+package model;
 
 public class Site {
 

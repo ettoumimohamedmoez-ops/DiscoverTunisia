@@ -1,16 +1,29 @@
 package fragments;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.discove_tunisia.R;
+import com.example.discove_tunisia.adapter.SitesAdapter;
+import model.Site;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SitesFragment extends Fragment {
+
+    private SitesAdapter adapter;
+    private List<Site> sites;
+    private List<Site> filteredSites;
 
     public SitesFragment() {
     }
@@ -20,6 +33,70 @@ public class SitesFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_sites, container, false);
+
+        View view = inflater.inflate(R.layout.fragment_sites, container, false);
+
+        RecyclerView recyclerSites = view.findViewById(R.id.recyclerSites);
+        EditText edtRechercheSite = view.findViewById(R.id.edtRechercheSite);
+
+        recyclerSites.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        sites = new ArrayList<>();
+        filteredSites = new ArrayList<>();
+
+        sites.add(new Site(1, "Amphithéâtre d'El Jem",
+                "Monument romain célèbre en Tunisie", R.drawable.eljam,
+                "Mahdia", "Historique", 35.2964, 10.7069));
+
+        sites.add(new Site(2, "Sidi Bou Saïd",
+                "Village connu pour ses maisons blanches et bleues", R.drawable.said,
+                "Tunis", "Culturel", 36.8700, 10.3417));
+
+        sites.add(new Site(3, "Tozeur",
+                "Ville connue pour ses oasis et son architecture", R.drawable.touzeur,
+                "Tozeur", "Nature", 33.9197, 8.1335));
+
+        sites.add(new Site(4, "Île de Djerba",
+                "Île célèbre pour ses plages et son patrimoine", R.drawable.jerba,
+                "Médenine", "Nature", 33.8076, 10.8451));
+
+        filteredSites.addAll(sites);
+
+        adapter = new SitesAdapter(filteredSites, site -> {
+            // Page détails à ajouter ultérieurement
+        });
+
+        recyclerSites.setAdapter(adapter);
+
+        edtRechercheSite.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filtrerSites(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+
+        return view;
+    }
+
+    private void filtrerSites(String recherche) {
+        filteredSites.clear();
+
+        for (Site site : sites) {
+            if (site.getNom().toLowerCase().contains(recherche.toLowerCase())
+                    || site.getGouvernorat().toLowerCase().contains(recherche.toLowerCase())
+                    || site.getCategorie().toLowerCase().contains(recherche.toLowerCase())) {
+                filteredSites.add(site);
+            }
+        }
+
+        adapter.notifyDataSetChanged();
     }
 }

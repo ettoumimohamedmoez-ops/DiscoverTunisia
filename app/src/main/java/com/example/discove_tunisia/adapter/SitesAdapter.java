@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.discove_tunisia.R;
-import com.example.discove_tunisia.model.Site;
+import model.Site;
 
 import java.util.List;
 
