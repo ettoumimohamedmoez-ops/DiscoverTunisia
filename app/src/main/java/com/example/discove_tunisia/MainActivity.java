@@ -14,7 +14,7 @@ import com.google.android.material.navigation.NavigationView;
 import fragments.AccueilFragment;
 import fragments.SitesFragment;
 import fragments.ItinerairesFragment;
-import fragments.FavorisFragment;
+import com.example.discove_tunisia.fragments.FavorisFragment;
 
 
 
