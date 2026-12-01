@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:layout_marginBottom="12dp"
+    android:background="#F1F8E9">
+
+    <TextView
+        android:id="@+id/textNomItineraire"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Découverte du Sud"
+        android:textColor="#2E7D32"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/textNombreSites"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="0 site touristique"
+        android:textColor="#666666"
+        android:textSize="14sp"
+        android:layout_marginTop="8dp" />
+    <Button
+        android:id="@+id/btnSupprimerItineraire"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:text="Supprimer"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#D32F2F"
+        android:layout_marginTop="12dp" />
+</LinearLayout>
