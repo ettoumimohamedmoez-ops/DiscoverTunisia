@@ -1,6 +1,10 @@
+
 package fragments;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,10 +18,13 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.discove_tunisia.R;
 import com.example.discove_tunisia.adapter.SitesAdapter;
+import com.example.discove_tunisia.detail.SiteDetailActivity;
+
 import model.Site;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class SitesFragment extends Fragment {
 
@@ -34,52 +41,85 @@ public class SitesFragment extends Fragment {
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
 
-        View view = inflater.inflate(R.layout.fragment_sites, container, false);
+        View view = inflater.inflate(
+                R.layout.fragment_sites, container, false
+        );
 
         RecyclerView recyclerSites = view.findViewById(R.id.recyclerSites);
         EditText edtRechercheSite = view.findViewById(R.id.edtRechercheSite);
 
-        recyclerSites.setLayoutManager(new LinearLayoutManager(requireContext()));
+        recyclerSites.setLayoutManager(
+                new LinearLayoutManager(requireContext())
+        );
 
         sites = new ArrayList<>();
         filteredSites = new ArrayList<>();
 
-        sites.add(new Site(1, "Amphithéâtre d'El Jem",
-                "Monument romain célèbre en Tunisie", R.drawable.eljam,
-                "Mahdia", "Historique", 35.2964, 10.7069));
+        sites.add(new Site(
+                1,
+                "Amphithéâtre d'El Jem",
+                "Monument romain célèbre en Tunisie",
+                R.drawable.eljam,
+                "Mahdia",
+                "Historique",
+                35.2964,
+                10.7069
+        ));
 
-        sites.add(new Site(2, "Sidi Bou Saïd",
-                "Village connu pour ses maisons blanches et bleues", R.drawable.said,
-                "Tunis", "Culturel", 36.8700, 10.3417));
+        sites.add(new Site(
+                2,
+                "Sidi Bou Saïd",
+                "Village connu pour ses maisons blanches et bleues",
+                R.drawable.said,
+                "Tunis",
+                "Culturel",
+                36.8700,
+                10.3417
+        ));
 
-        sites.add(new Site(3, "Tozeur",
-                "Ville connue pour ses oasis et son architecture", R.drawable.touzeur,
-                "Tozeur", "Nature", 33.9197, 8.1335));
+        sites.add(new Site(
+                3,
+                "Tozeur",
+                "Ville connue pour ses oasis et son architecture",
+                R.drawable.touzeur,
+                "Tozeur",
+                "Nature",
+                33.9197,
+                8.1335
+        ));
 
-        sites.add(new Site(4, "Île de Djerba",
-                "Île célèbre pour ses plages et son patrimoine", R.drawable.jerba,
-                "Médenine", "Nature", 33.8076, 10.8451));
+        sites.add(new Site(
+                4,
+                "Île de Djerba",
+                "Île célèbre pour ses plages et son patrimoine",
+                R.drawable.jerba,
+                "Médenine",
+                "Nature",
+                33.8076,
+                10.8451
+        ));
 
         filteredSites.addAll(sites);
 
-        adapter = new SitesAdapter(filteredSites, site -> {
-            // Page détails à ajouter ultérieurement
-        });
+        adapter = new SitesAdapter(filteredSites, site -> ouvrirDetails(site));
 
         recyclerSites.setAdapter(adapter);
 
-        edtRechercheSite.addTextChangedListener(new android.text.TextWatcher() {
+        edtRechercheSite.addTextChangedListener(new TextWatcher() {
+
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            public void beforeTextChanged(CharSequence s,
+                                          int start, int count, int after) {
             }
 
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            public void onTextChanged(CharSequence s,
+                                      int start, int before, int count) {
                 filtrerSites(s.toString());
             }
 
             @Override
-            public void afterTextChanged(android.text.Editable s) {
+            public void afterTextChanged(Editable s) {
             }
         });
 
@@ -87,16 +127,37 @@ public class SitesFragment extends Fragment {
     }
 
     private void filtrerSites(String recherche) {
+
         filteredSites.clear();
 
+        String texte = recherche.trim().toLowerCase(Locale.ROOT);
+
         for (Site site : sites) {
-            if (site.getNom().toLowerCase().contains(recherche.toLowerCase())
-                    || site.getGouvernorat().toLowerCase().contains(recherche.toLowerCase())
-                    || site.getCategorie().toLowerCase().contains(recherche.toLowerCase())) {
+
+            if (site.getNom().toLowerCase(Locale.ROOT).contains(texte)
+                    || site.getGouvernorat().toLowerCase(Locale.ROOT).contains(texte)
+                    || site.getCategorie().toLowerCase(Locale.ROOT).contains(texte)) {
+
                 filteredSites.add(site);
             }
         }
 
         adapter.notifyDataSetChanged();
+    }
+
+    private void ouvrirDetails(Site site) {
+
+        Intent intent = new Intent(
+                requireContext(),
+                SiteDetailActivity.class
+        );
+
+        intent.putExtra("nom", site.getNom());
+        intent.putExtra("description", site.getDescription());
+        intent.putExtra("gouvernorat", site.getGouvernorat());
+        intent.putExtra("categorie", site.getCategorie());
+        intent.putExtra("imageResId", site.getImageResId());
+
+        startActivity(intent);
     }
 }
