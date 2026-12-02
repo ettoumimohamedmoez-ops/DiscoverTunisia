@@ -3,6 +3,7 @@ package com.example.discove_tunisia.adapter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -10,8 +11,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.discove_tunisia.R;
-import model.Site;
+import com.example.discove_tunisia.favorites.FavoritesManager;
 
+import model.Site;
 import java.util.List;
 
 public class SitesAdapter extends RecyclerView.Adapter<SitesAdapter.SiteViewHolder> {
@@ -31,7 +33,6 @@ public class SitesAdapter extends RecyclerView.Adapter<SitesAdapter.SiteViewHold
     @NonNull
     @Override
     public SiteViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_site, parent, false);
 
@@ -53,7 +54,41 @@ public class SitesAdapter extends RecyclerView.Adapter<SitesAdapter.SiteViewHold
             holder.image.setImageResource(android.R.drawable.ic_menu_gallery);
         }
 
-        holder.itemView.setOnClickListener(v -> listener.onSiteClick(site));
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onSiteClick(site);
+            }
+        });
+
+        boolean favorite = FavoritesManager.isFavorite(
+                holder.itemView.getContext(), site.getId());
+
+        holder.btnFavori.setImageResource(
+                favorite
+                        ? android.R.drawable.btn_star_big_on
+                        : android.R.drawable.btn_star_big_off
+        );
+
+        holder.btnFavori.setOnClickListener(v -> {
+
+            if (FavoritesManager.isFavorite(
+                    holder.itemView.getContext(), site.getId())) {
+
+                FavoritesManager.removeFavorite(
+                        holder.itemView.getContext(), site.getId());
+
+                holder.btnFavori.setImageResource(
+                        android.R.drawable.btn_star_big_off);
+
+            } else {
+
+                FavoritesManager.addFavorite(
+                        holder.itemView.getContext(), site);
+
+                holder.btnFavori.setImageResource(
+                        android.R.drawable.btn_star_big_on);
+            }
+        });
     }
 
     @Override
@@ -64,6 +99,7 @@ public class SitesAdapter extends RecyclerView.Adapter<SitesAdapter.SiteViewHold
     static class SiteViewHolder extends RecyclerView.ViewHolder {
 
         ImageView image;
+        ImageButton btnFavori;
         TextView nom, gouvernorat, categorie;
 
         SiteViewHolder(@NonNull View itemView) {
@@ -73,6 +109,7 @@ public class SitesAdapter extends RecyclerView.Adapter<SitesAdapter.SiteViewHold
             nom = itemView.findViewById(R.id.textNomSite);
             gouvernorat = itemView.findViewById(R.id.textGouvernorat);
             categorie = itemView.findViewById(R.id.textCategorie);
+            btnFavori = itemView.findViewById(R.id.btnFavori);
         }
     }
 }
