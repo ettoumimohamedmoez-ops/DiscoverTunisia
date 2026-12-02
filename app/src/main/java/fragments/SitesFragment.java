@@ -120,7 +120,49 @@ public class SitesFragment extends Fragment {
                 33.8076,
                 10.8451
         ));
+        sites.add(new Site(
+                5,
+                "Dougga",
+                "Site archéologique romain célèbre classé au patrimoine mondial",
+                R.drawable.dougga,
+                "Béja",
+                "Historique",
+                36.4220,
+                9.2200
+        ));
 
+        sites.add(new Site(
+                6,
+                "Bulla Regia",
+                "Ancienne cité romaine connue pour ses maisons souterraines",
+                R.drawable.bulla_regia,
+                "Jendouba",
+                "Historique",
+                36.5580,
+                8.7520
+        ));
+
+        sites.add(new Site(
+                7,
+                "Carthage",
+                "Ancienne cité punique et romaine riche en monuments historiques",
+                R.drawable.carthage,
+                "Tunis",
+                "Historique",
+                36.8528,
+                10.3233
+        ));
+
+        sites.add(new Site(
+                8,
+                "Parc national de l'Ichkeul",
+                "Parc naturel célèbre pour son lac et ses oiseaux migrateurs",
+                R.drawable.ichkeul,
+                "Bizerte",
+                "Nature",
+                37.1630,
+                9.6700
+        ));
         filteredSites.addAll(sites);
 
         adapter = new SitesAdapter(
@@ -135,9 +177,11 @@ public class SitesFragment extends Fragment {
                 "Mahdia",
                 "Tunis",
                 "Tozeur",
-                "Médenine"
+                "Médenine",
+                "Béja",
+                "Jendouba",
+                "Bizerte"
         };
-
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
@@ -315,6 +359,8 @@ public class SitesFragment extends Fragment {
         intent.putExtra("gouvernorat", site.getGouvernorat());
         intent.putExtra("categorie", site.getCategorie());
         intent.putExtra("imageResId", site.getImageResId());
+        intent.putExtra("latitude", site.getLatitude());
+        intent.putExtra("longitude", site.getLongitude());
 
         startActivity(intent);
     }
