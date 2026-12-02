@@ -1,14 +1,20 @@
-
 package fragments;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.AdapterView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,6 +38,13 @@ public class SitesFragment extends Fragment {
     private List<Site> sites;
     private List<Site> filteredSites;
 
+    private String categorieSelectionnee = "Tous";
+    private String texteRecherche = "";
+    private String gouvernoratSelectionne = "Tous";
+
+    private LinearLayout layoutCategories;
+    private Spinner spinnerGouvernorat;
+
     public SitesFragment() {
     }
 
@@ -45,8 +58,17 @@ public class SitesFragment extends Fragment {
                 R.layout.fragment_sites, container, false
         );
 
-        RecyclerView recyclerSites = view.findViewById(R.id.recyclerSites);
-        EditText edtRechercheSite = view.findViewById(R.id.edtRechercheSite);
+        RecyclerView recyclerSites =
+                view.findViewById(R.id.recyclerSites);
+
+        EditText edtRechercheSite =
+                view.findViewById(R.id.edtRechercheSite);
+
+        layoutCategories =
+                view.findViewById(R.id.layoutCategories);
+
+        spinnerGouvernorat =
+                view.findViewById(R.id.spinnerGouvernorat);
 
         recyclerSites.setLayoutManager(
                 new LinearLayoutManager(requireContext())
@@ -101,9 +123,55 @@ public class SitesFragment extends Fragment {
 
         filteredSites.addAll(sites);
 
-        adapter = new SitesAdapter(filteredSites, site -> ouvrirDetails(site));
+        adapter = new SitesAdapter(
+                filteredSites,
+                site -> ouvrirDetails(site)
+        );
 
         recyclerSites.setAdapter(adapter);
+
+        String[] gouvernorats = {
+                "Tous",
+                "Mahdia",
+                "Tunis",
+                "Tozeur",
+                "Médenine"
+        };
+
+        ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                gouvernorats
+        );
+
+        spinnerAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spinnerGouvernorat.setAdapter(spinnerAdapter);
+        spinnerGouvernorat.setSelection(0);
+
+        spinnerGouvernorat.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent,
+                                               View view,
+                                               int position,
+                                               long id) {
+
+                        gouvernoratSelectionne =
+                                parent.getItemAtPosition(position).toString();
+
+                        filtrerSites(texteRecherche);
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                });
+
+        creerBoutonsCategories();
 
         edtRechercheSite.addTextChangedListener(new TextWatcher() {
 
@@ -115,7 +183,9 @@ public class SitesFragment extends Fragment {
             @Override
             public void onTextChanged(CharSequence s,
                                       int start, int before, int count) {
-                filtrerSites(s.toString());
+
+                texteRecherche = s.toString();
+                filtrerSites(texteRecherche);
             }
 
             @Override
@@ -123,7 +193,82 @@ public class SitesFragment extends Fragment {
             }
         });
 
+        filtrerSites("");
+
         return view;
+    }
+
+    private void creerBoutonsCategories() {
+
+        String[] categories = {
+                "Tous",
+                "Historique",
+                "Culturel",
+                "Nature"
+        };
+
+        layoutCategories.removeAllViews();
+
+        for (String categorie : categories) {
+
+            TextView bouton = new TextView(requireContext());
+
+            bouton.setText(categorie);
+            bouton.setTextSize(14);
+            bouton.setPadding(20, 12, 20, 12);
+            bouton.setGravity(Gravity.CENTER);
+
+            LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                    );
+
+            params.setMargins(0, 0, 12, 0);
+            bouton.setLayoutParams(params);
+
+            bouton.setOnClickListener(v -> {
+
+                categorieSelectionnee = categorie;
+
+                filtrerSites(texteRecherche);
+
+                actualiserBoutonsCategories();
+            });
+
+            layoutCategories.addView(bouton);
+        }
+
+        actualiserBoutonsCategories();
+    }
+
+    private void actualiserBoutonsCategories() {
+
+        for (int i = 0; i < layoutCategories.getChildCount(); i++) {
+
+            TextView bouton =
+                    (TextView) layoutCategories.getChildAt(i);
+
+            if (bouton.getText().toString()
+                    .equals(categorieSelectionnee)) {
+
+                bouton.setBackgroundColor(
+                        Color.parseColor("#2E7D32")
+                );
+
+                bouton.setTextColor(Color.WHITE);
+
+            } else {
+
+                bouton.setBackgroundColor(
+                        Color.parseColor("#E8F5E9")
+                );
+
+                bouton.setTextColor(
+                        Color.parseColor("#2E7D32")
+                );
+            }
+        }
     }
 
     private void filtrerSites(String recherche) {
@@ -134,9 +279,22 @@ public class SitesFragment extends Fragment {
 
         for (Site site : sites) {
 
-            if (site.getNom().toLowerCase(Locale.ROOT).contains(texte)
-                    || site.getGouvernorat().toLowerCase(Locale.ROOT).contains(texte)
-                    || site.getCategorie().toLowerCase(Locale.ROOT).contains(texte)) {
+            boolean correspondRecherche =
+                    site.getNom().toLowerCase(Locale.ROOT).contains(texte)
+                            || site.getGouvernorat().toLowerCase(Locale.ROOT).contains(texte)
+                            || site.getCategorie().toLowerCase(Locale.ROOT).contains(texte);
+
+            boolean correspondCategorie =
+                    categorieSelectionnee.equals("Tous")
+                            || site.getCategorie().equals(categorieSelectionnee);
+
+            boolean correspondGouvernorat =
+                    gouvernoratSelectionne.equals("Tous")
+                            || site.getGouvernorat().equals(gouvernoratSelectionne);
+
+            if (correspondRecherche
+                    && correspondCategorie
+                    && correspondGouvernorat) {
 
                 filteredSites.add(site);
             }
