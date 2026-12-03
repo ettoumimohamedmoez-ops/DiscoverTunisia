@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,6 +22,31 @@ public class AccueilFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_accueil, container, false);
+
+        View view = inflater.inflate(
+                R.layout.fragment_accueil,
+                container,
+                false
+        );
+
+        Button btnExplorer = view.findViewById(R.id.btnExplorer);
+
+        btnExplorer.setOnClickListener(v -> {
+
+            SitesFragment sitesFragment = new SitesFragment();
+
+            requireActivity().getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.ConteneurFragment, sitesFragment)
+                    .commit();
+
+            requireActivity().findViewById(R.id.Toolbar);
+            if (requireActivity() instanceof com.example.discove_tunisia.MainActivity) {
+                ((com.example.discove_tunisia.MainActivity) requireActivity())
+                        .setTitle("Sites Touristiques");
+            }
+        });
+
+        return view;
     }
 }

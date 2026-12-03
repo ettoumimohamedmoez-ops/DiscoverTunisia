@@ -17,17 +17,32 @@ public class ItineraryAdapter extends RecyclerView.Adapter<ItineraryAdapter.Itin
 
     private List<Itinerary> itineraires;
     private OnDeleteClickListener listener;
-    public ItineraryAdapter(List<Itinerary> itineraires,
-                            OnDeleteClickListener listener) {
+    private OnItineraryClickListener clickListener;
+
+    public ItineraryAdapter(
+            List<Itinerary> itineraires,
+            OnDeleteClickListener listener,
+            OnItineraryClickListener clickListener
+    ) {
         this.itineraires = itineraires;
         this.listener = listener;
+        this.clickListener = clickListener;
     }
+
     public interface OnDeleteClickListener {
         void onDeleteClick(Itinerary itineraire);
     }
+
+    public interface OnItineraryClickListener {
+        void onItineraryClick(Itinerary itineraire);
+    }
+
     @NonNull
     @Override
-    public ItineraryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public ItineraryViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent,
+            int viewType
+    ) {
 
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_itinerary, parent, false);
@@ -36,7 +51,10 @@ public class ItineraryAdapter extends RecyclerView.Adapter<ItineraryAdapter.Itin
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ItineraryViewHolder holder, int position) {
+    public void onBindViewHolder(
+            @NonNull ItineraryViewHolder holder,
+            int position
+    ) {
 
         Itinerary itineraire = itineraires.get(position);
 
@@ -44,9 +62,20 @@ public class ItineraryAdapter extends RecyclerView.Adapter<ItineraryAdapter.Itin
 
         int nombre = itineraire.getSites().size();
 
-        holder.nombreSites.setText(nombre + " site(s) touristique(s)");
-        holder.btnSupprimer.setOnClickListener(v ->{
-            listener.onDeleteClick(itineraire);
+        holder.nombreSites.setText(
+                nombre + " site(s) touristique(s)"
+        );
+
+        holder.btnSupprimer.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onDeleteClick(itineraire);
+            }
+        });
+
+        holder.itemView.setOnClickListener(v -> {
+            if (clickListener != null) {
+                clickListener.onItineraryClick(itineraire);
+            }
         });
     }
 

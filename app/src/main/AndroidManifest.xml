@@ -17,7 +17,11 @@
             android:name=".detail.SiteDetailActivity"
             android:exported="false" />
 
-        <!-- Page principale -->
+        <activity
+            android:name="itinerary.ItineraryDetailActivity"
+            android:exported="false" />
+
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
