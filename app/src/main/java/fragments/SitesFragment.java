@@ -361,6 +361,7 @@ public class SitesFragment extends Fragment {
         intent.putExtra("imageResId", site.getImageResId());
         intent.putExtra("latitude", site.getLatitude());
         intent.putExtra("longitude", site.getLongitude());
+        intent.putExtra("id",site.getId());
 
         startActivity(intent);
     }
